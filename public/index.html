@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Playlist Manager</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Music Playlist Manager</h1>
+
+    <section class="card">
+      <h2>Add a song</h2>
+      <form id="song-form">
+        <label>Title <input name="title" type="text"></label>
+        <label>Artist <input name="artist" type="text"></label>
+        <label>Album <input name="album" type="text"></label>
+        <label>Genre <input name="genre" type="text"></label>
+        <label>Duration (seconds) <input name="durationSec" type="number" min="1"></label>
+        <label>Release date <input name="releaseDate" type="date"></label>
+        <label class="checkbox"><input name="explicit" type="checkbox"> Explicit</label>
+        <button type="submit">Add song</button>
+      </form>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Songs</h2>
+        <label>Filter by artist
+          <select id="artist-filter">
+            <option value="">All artists</option>
+          </select>
+        </label>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th><th>Artist</th><th>Album</th><th>Genre</th>
+            <th>Duration</th><th>Released</th><th>Explicit</th>
+          </tr>
+        </thead>
+        <tbody id="song-list"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>No songs found.</p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

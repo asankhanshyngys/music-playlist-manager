@@ -1,0 +1,132 @@
+[
+  {
+    "id": "1",
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "album": "After Hours",
+    "genre": "Pop",
+    "durationSec": "200",
+    "explicit": false,
+    "releaseDate": "2019-11-29"
+  },
+  {
+    "id": "2",
+    "title": "Watermelon Sugar",
+    "artist": "Harry Styles",
+    "album": "Fine Line",
+    "genre": "Pop",
+    "durationSec": "174",
+    "explicit": false,
+    "releaseDate": "2019-11-16"
+  },
+  {
+    "id": "3",
+    "title": "Levitating",
+    "artist": "Dua Lipa",
+    "album": "Future Nostalgia",
+    "genre": "Pop",
+    "durationSec": "203",
+    "explicit": false,
+    "releaseDate": "2020-03-27"
+  },
+  {
+    "id": "4",
+    "title": "Good 4 U",
+    "artist": "Olivia Rodrigo",
+    "album": "SOUR",
+    "genre": "Pop",
+    "durationSec": "178",
+    "explicit": true,
+    "releaseDate": "2021-05-14"
+  },
+  {
+    "id": "5",
+    "title": "Peaches",
+    "artist": "Justin Bieber",
+    "album": "Justice",
+    "genre": "R&B",
+    "durationSec": "198",
+    "explicit": false,
+    "releaseDate": "2021-03-19"
+  },
+  {
+    "id": "6",
+    "title": "Montero (Call Me By Your Name)",
+    "artist": "Lil Nas X",
+    "album": "Montero",
+    "genre": "Hip-Hop",
+    "durationSec": "137",
+    "explicit": true,
+    "releaseDate": "2021-03-26"
+  },
+  {
+    "id": "7",
+    "title": "Stay",
+    "artist": "The Kid LAROI, Justin Bieber",
+    "album": "F*CK LOVE 3: OVER YOU",
+    "genre": "Pop",
+    "durationSec": "141",
+    "explicit": false,
+    "releaseDate": "2021-07-09"
+  },
+  {
+    "id": "8",
+    "title": "Industry Baby",
+    "artist": "Lil Nas X, Jack Harlow",
+    "album": "Montero",
+    "genre": "Hip-Hop",
+    "durationSec": "212",
+    "explicit": true,
+    "releaseDate": "2021-07-23"
+  },
+  {
+    "id": "9",
+    "title": "Bad Habits",
+    "artist": "Ed Sheeran",
+    "album": "=",
+    "genre": "Pop",
+    "durationSec": "231",
+    "explicit": false,
+    "releaseDate": "2021-06-25"
+  },
+  {
+    "id": "10",
+    "title": "Shivers",
+    "artist": "Ed Sheeran",
+    "album": "=",
+    "genre": "Pop",
+    "durationSec": "207",
+    "explicit": false,
+    "releaseDate": "2021-09-10"
+  },
+  {
+    "title": "Levitating",
+    "artist": "Dua Lipa",
+    "album": "Future Nostalgia",
+    "genre": "Pop",
+    "durationSec": 203,
+    "explicit": false,
+    "releaseDate": "2020-03-27",
+    "id": "1da3f52e-4288-4a78-be2e-5a18447fe4a7"
+  },
+  {
+    "title": "1 AM",
+    "artist": "CIV",
+    "album": "The Woods",
+    "genre": "Hip-Hop",
+    "durationSec": 134,
+    "explicit": false,
+    "releaseDate": "2025-07-10",
+    "id": "1540b066-5a75-4784-9706-5c637390ee2b"
+  },
+  {
+    "title": "As It Was",
+    "artist": "Harry Styles",
+    "album": "Harry's House",
+    "genre": "Pop",
+    "durationSec": 167,
+    "explicit": false,
+    "releaseDate": "2022-04-01",
+    "id": "367885ee-a224-47e8-be4c-5caf4b704692"
+  }
+]
