@@ -5,7 +5,7 @@
     "artist": "The Weeknd",
     "album": "After Hours",
     "genre": "Pop",
-    "durationSec": "200",
+    "durationSec": 200,
     "explicit": false,
     "releaseDate": "2019-11-29"
   },
@@ -15,7 +15,7 @@
     "artist": "Harry Styles",
     "album": "Fine Line",
     "genre": "Pop",
-    "durationSec": "174",
+    "durationSec": 174,
     "explicit": false,
     "releaseDate": "2019-11-16"
   },
@@ -25,7 +25,7 @@
     "artist": "Dua Lipa",
     "album": "Future Nostalgia",
     "genre": "Pop",
-    "durationSec": "203",
+    "durationSec": 203,
     "explicit": false,
     "releaseDate": "2020-03-27"
   },
@@ -35,7 +35,7 @@
     "artist": "Olivia Rodrigo",
     "album": "SOUR",
     "genre": "Pop",
-    "durationSec": "178",
+    "durationSec": 178,
     "explicit": true,
     "releaseDate": "2021-05-14"
   },
@@ -45,7 +45,7 @@
     "artist": "Justin Bieber",
     "album": "Justice",
     "genre": "R&B",
-    "durationSec": "198",
+    "durationSec": 198,
     "explicit": false,
     "releaseDate": "2021-03-19"
   },
@@ -55,7 +55,7 @@
     "artist": "Lil Nas X",
     "album": "Montero",
     "genre": "Hip-Hop",
-    "durationSec": "137",
+    "durationSec": 137,
     "explicit": true,
     "releaseDate": "2021-03-26"
   },
@@ -65,7 +65,7 @@
     "artist": "The Kid LAROI, Justin Bieber",
     "album": "F*CK LOVE 3: OVER YOU",
     "genre": "Pop",
-    "durationSec": "141",
+    "durationSec": 141,
     "explicit": false,
     "releaseDate": "2021-07-09"
   },
@@ -75,7 +75,7 @@
     "artist": "Lil Nas X, Jack Harlow",
     "album": "Montero",
     "genre": "Hip-Hop",
-    "durationSec": "212",
+    "durationSec": 212,
     "explicit": true,
     "releaseDate": "2021-07-23"
   },
@@ -85,7 +85,7 @@
     "artist": "Ed Sheeran",
     "album": "=",
     "genre": "Pop",
-    "durationSec": "231",
+    "durationSec": 231,
     "explicit": false,
     "releaseDate": "2021-06-25"
   },
@@ -95,19 +95,9 @@
     "artist": "Ed Sheeran",
     "album": "=",
     "genre": "Pop",
-    "durationSec": "207",
+    "durationSec": 207,
     "explicit": false,
     "releaseDate": "2021-09-10"
-  },
-  {
-    "title": "Levitating",
-    "artist": "Dua Lipa",
-    "album": "Future Nostalgia",
-    "genre": "Pop",
-    "durationSec": 203,
-    "explicit": false,
-    "releaseDate": "2020-03-27",
-    "id": "1da3f52e-4288-4a78-be2e-5a18447fe4a7"
   },
   {
     "title": "1 AM",
@@ -128,5 +118,15 @@
     "explicit": false,
     "releaseDate": "2022-04-01",
     "id": "367885ee-a224-47e8-be4c-5caf4b704692"
+  },
+  {
+    "title": "Hate that made you love me",
+    "artist": "Ariana Grande",
+    "album": "Petal",
+    "genre": "Pop",
+    "durationSec": 198,
+    "explicit": false,
+    "releaseDate": "2026-05-29",
+    "id": "354d64fa-c929-408f-8c9b-b732dea6dce1"
   }
 ]

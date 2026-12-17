@@ -99,6 +99,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
 
+    clearError();
     form.reset();
     await loadArtists();
     await loadSongs();
