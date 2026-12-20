@@ -6,12 +6,14 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LOG_DIR = path.join(__dirname, '..', 'logs');
 const LOG_FILE = path.join(LOG_DIR, 'requests.log');
 
-export function logRequest(req, res) {
+// Writes one line per request to the terminal and to logs/requests.log:
+// [2026-12-07T10:15:02.123Z] GET /api/songs?artist=Adele 200 4ms
+export function logger(req, res, next) {
   const start = Date.now();
 
   res.on('finish', async () => {
     const duration = Date.now() - start;
-    const line = `[${new Date().toISOString()}] ${req.method} ${req.url} ${res.statusCode} ${duration}ms`;
+    const line = `[${new Date().toISOString()}] ${req.method} ${req.originalUrl} ${res.statusCode} ${duration}ms`;
 
     console.log(line);
 
@@ -22,4 +24,6 @@ export function logRequest(req, res) {
       console.error('Could not write to log file:', error.message);
     }
   });
+
+  next();
 }

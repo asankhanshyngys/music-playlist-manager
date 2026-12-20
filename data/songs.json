@@ -100,33 +100,133 @@
     "releaseDate": "2021-09-10"
   },
   {
+    "id": "1540b066-5a75-4784-9706-5c637390ee2b",
     "title": "1 AM",
     "artist": "CIV",
     "album": "The Woods",
     "genre": "Hip-Hop",
     "durationSec": 134,
     "explicit": false,
-    "releaseDate": "2025-07-10",
-    "id": "1540b066-5a75-4784-9706-5c637390ee2b"
+    "releaseDate": "2025-07-10"
   },
   {
+    "id": "367885ee-a224-47e8-be4c-5caf4b704692",
     "title": "As It Was",
     "artist": "Harry Styles",
     "album": "Harry's House",
     "genre": "Pop",
     "durationSec": 167,
     "explicit": false,
-    "releaseDate": "2022-04-01",
-    "id": "367885ee-a224-47e8-be4c-5caf4b704692"
+    "releaseDate": "2022-04-01"
   },
   {
+    "id": "354d64fa-c929-408f-8c9b-b732dea6dce1",
     "title": "Hate that made you love me",
     "artist": "Ariana Grande",
     "album": "Petal",
     "genre": "Pop",
     "durationSec": 198,
     "explicit": false,
-    "releaseDate": "2026-05-29",
-    "id": "354d64fa-c929-408f-8c9b-b732dea6dce1"
+    "releaseDate": "2026-05-29"
+  },
+  {
+    "id": "11",
+    "title": "Bohemian Rhapsody",
+    "artist": "Queen",
+    "album": "A Night at the Opera",
+    "genre": "Rock",
+    "durationSec": 355,
+    "explicit": false,
+    "releaseDate": "1975-10-31"
+  },
+  {
+    "id": "12",
+    "title": "Smells Like Teen Spirit",
+    "artist": "Nirvana",
+    "album": "Nevermind",
+    "genre": "Rock",
+    "durationSec": 301,
+    "explicit": false,
+    "releaseDate": "1991-09-10"
+  },
+  {
+    "id": "13",
+    "title": "Billie Jean",
+    "artist": "Michael Jackson",
+    "album": "Thriller",
+    "genre": "Pop",
+    "durationSec": 294,
+    "explicit": false,
+    "releaseDate": "1983-01-02"
+  },
+  {
+    "id": "14",
+    "title": "Take Five",
+    "artist": "The Dave Brubeck Quartet",
+    "album": "Time Out",
+    "genre": "Jazz",
+    "durationSec": 324,
+    "explicit": false,
+    "releaseDate": "1959-12-14"
+  },
+  {
+    "id": "15",
+    "title": "Get Lucky",
+    "artist": "Daft Punk",
+    "album": "Random Access Memories",
+    "genre": "Electronic",
+    "durationSec": 369,
+    "explicit": false,
+    "releaseDate": "2013-04-19"
+  },
+  {
+    "id": "16",
+    "title": "Do I Wanna Know?",
+    "artist": "Arctic Monkeys",
+    "album": "AM",
+    "genre": "Indie",
+    "durationSec": 272,
+    "explicit": false,
+    "releaseDate": "2013-06-19"
+  },
+  {
+    "id": "17",
+    "title": "HUMBLE.",
+    "artist": "Kendrick Lamar",
+    "album": "DAMN.",
+    "genre": "Hip-Hop",
+    "durationSec": 177,
+    "explicit": true,
+    "releaseDate": "2017-03-30"
+  },
+  {
+    "id": "18",
+    "title": "Rolling in the Deep",
+    "artist": "Adele",
+    "album": "21",
+    "genre": "Soul",
+    "durationSec": 228,
+    "explicit": false,
+    "releaseDate": "2010-11-29"
+  },
+  {
+    "id": "19",
+    "title": "Anti-Hero",
+    "artist": "Taylor Swift",
+    "album": "Midnights",
+    "genre": "Pop",
+    "durationSec": 200,
+    "explicit": false,
+    "releaseDate": "2022-10-21"
+  },
+  {
+    "id": "20",
+    "title": "Flowers",
+    "artist": "Miley Cyrus",
+    "album": "Endless Summer Vacation",
+    "genre": "Pop",
+    "durationSec": 200,
+    "explicit": false,
+    "releaseDate": "2023-01-12"
   }
 ]

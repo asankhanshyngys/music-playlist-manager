@@ -10,27 +10,100 @@
   <main>
     <h1>Music Playlist Manager</h1>
 
+    <!-- Statistics -->
+    <section class="stats" aria-label="Statistics">
+      <div class="stat"><span class="stat-value" id="stat-total">–</span><span class="stat-label">Songs</span></div>
+      <div class="stat"><span class="stat-value" id="stat-duration">–</span><span class="stat-label">Total length</span></div>
+      <div class="stat"><span class="stat-value" id="stat-average">–</span><span class="stat-label">Average length</span></div>
+      <div class="stat"><span class="stat-value" id="stat-explicit">–</span><span class="stat-label">Explicit songs</span></div>
+    </section>
+    <p id="stat-genres" class="muted genres"></p>
+
+    <!-- Messages -->
+    <div id="success" class="message success" hidden></div>
+    <div id="error" class="message error" hidden>
+      <p id="error-text"></p>
+      <ul id="error-details"></ul>
+    </div>
+
+    <!-- Add / edit form -->
     <section class="card">
-      <h2>Add a song</h2>
+      <h2 id="form-title">Add a song</h2>
       <form id="song-form">
-        <label>Title <input name="title" type="text"></label>
-        <label>Artist <input name="artist" type="text"></label>
-        <label>Album <input name="album" type="text"></label>
-        <label>Genre <input name="genre" type="text"></label>
-        <label>Duration (seconds) <input name="durationSec" type="number" min="1"></label>
+        <label>Title <input name="title" type="text" maxlength="100"></label>
+        <label>Artist <input name="artist" type="text" maxlength="100"></label>
+        <label>Album <input name="album" type="text" maxlength="100"></label>
+        <label>Genre
+          <select name="genre">
+            <option value="">Choose a genre</option>
+            <option>Pop</option>
+            <option>Rock</option>
+            <option>Hip-Hop</option>
+            <option>R&amp;B</option>
+            <option>Soul</option>
+            <option>Electronic</option>
+            <option>Indie</option>
+            <option>Jazz</option>
+            <option>Country</option>
+            <option>Classical</option>
+            <option>Metal</option>
+            <option>Latin</option>
+          </select>
+        </label>
+        <label>Duration (seconds) <input name="durationSec" type="number" min="1" max="3600"></label>
         <label>Release date <input name="releaseDate" type="date"></label>
         <label class="checkbox"><input name="explicit" type="checkbox"> Explicit</label>
-        <button type="submit">Add song</button>
+        <div class="form-buttons">
+          <button type="submit" id="submit-button">Add song</button>
+          <button type="button" id="cancel-edit" class="secondary" hidden>Cancel</button>
+        </div>
       </form>
-      <p id="error" class="error" hidden></p>
     </section>
 
+    <!-- Details of one song -->
+    <section class="card" id="details" hidden>
+      <div class="list-header">
+        <h2>Song details</h2>
+        <button type="button" id="close-details" class="secondary">Close</button>
+      </div>
+      <dl id="details-list" class="details-list"></dl>
+    </section>
+
+    <!-- Song list -->
     <section class="card">
       <div class="list-header">
         <h2>Songs</h2>
-        <label>Filter by artist
+      </div>
+
+      <div class="toolbar">
+        <label>Search
+          <input id="search" type="search" placeholder="Title, artist or album">
+        </label>
+        <label>Artist
           <select id="artist-filter">
             <option value="">All artists</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select id="sort">
+            <option value="">Default</option>
+            <option value="title">Title</option>
+            <option value="artist">Artist</option>
+            <option value="releaseDate">Release date</option>
+            <option value="durationSec">Duration</option>
+          </select>
+        </label>
+        <label>Order
+          <select id="order">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </label>
+        <label>Per page
+          <select id="limit">
+            <option>5</option>
+            <option selected>10</option>
+            <option>20</option>
           </select>
         </label>
       </div>
@@ -39,12 +112,18 @@
         <thead>
           <tr>
             <th>Title</th><th>Artist</th><th>Album</th><th>Genre</th>
-            <th>Duration</th><th>Released</th><th>Explicit</th>
+            <th>Duration</th><th>Released</th><th>Explicit</th><th>Actions</th>
           </tr>
         </thead>
         <tbody id="song-list"></tbody>
       </table>
-      <p id="empty" class="muted" hidden>No songs found.</p>
+      <p id="list-status" class="muted" hidden></p>
+
+      <div class="pagination">
+        <button type="button" id="prev-page" class="secondary">Previous</button>
+        <span id="page-info"></span>
+        <button type="button" id="next-page" class="secondary">Next</button>
+      </div>
     </section>
   </main>
 
