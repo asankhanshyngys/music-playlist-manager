@@ -34,20 +34,8 @@
         <label>Artist <input name="artist" type="text" maxlength="100"></label>
         <label>Album <input name="album" type="text" maxlength="100"></label>
         <label>Genre
-          <select name="genre">
+          <select name="genreId">
             <option value="">Choose a genre</option>
-            <option>Pop</option>
-            <option>Rock</option>
-            <option>Hip-Hop</option>
-            <option>R&amp;B</option>
-            <option>Soul</option>
-            <option>Electronic</option>
-            <option>Indie</option>
-            <option>Jazz</option>
-            <option>Country</option>
-            <option>Classical</option>
-            <option>Metal</option>
-            <option>Latin</option>
           </select>
         </label>
         <label>Duration (seconds) <input name="durationSec" type="number" min="1" max="3600"></label>
@@ -124,6 +112,17 @@
         <span id="page-info"></span>
         <button type="button" id="next-page" class="secondary">Next</button>
       </div>
+    </section>
+
+    <!-- External API (iTunes), requested by our server -->
+    <section class="card">
+      <h2>Find songs on iTunes</h2>
+      <form id="external-form" class="external-form">
+        <label>Song or artist <input id="external-query" type="search" placeholder="For example: Adele"></label>
+        <button type="submit" id="external-button">Search</button>
+      </form>
+      <p id="external-status" class="muted" role="status" hidden></p>
+      <ul id="external-list" class="external-list"></ul>
     </section>
   </main>
 

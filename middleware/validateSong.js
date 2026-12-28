@@ -1,12 +1,8 @@
 import { HttpError } from '../utils/HttpError.js';
 
-export const GENRES = [
-  'Pop', 'Rock', 'Hip-Hop', 'R&B', 'Soul', 'Electronic',
-  'Indie', 'Jazz', 'Country', 'Classical', 'Metal', 'Latin',
-];
-
 const MAX_TEXT_LENGTH = 100;
 const MAX_DURATION_SEC = 3600; // 1 hour
+const MAX_INTEGER = 2147483647; // the biggest PostgreSQL INTEGER
 
 function checkText(value, label) {
   if (typeof value !== 'string') return `${label} must be a string`;
@@ -28,8 +24,12 @@ const FIELD_RULES = {
   title: (value) => checkText(value, 'Title'),
   artist: (value) => checkText(value, 'Artist'),
   album: (value) => checkText(value, 'Album'),
-  genre: (value) => {
-    if (!GENRES.includes(value)) return `Genre must be one of: ${GENRES.join(', ')}`;
+  // Only the type is checked here. If the genre does not exist, the foreign key
+  // in the database rejects it and the error handler returns 400.
+  genreId: (value) => {
+    if (!Number.isInteger(value) || value < 1 || value > MAX_INTEGER) {
+      return 'Choose a genre (genreId must be a positive whole number)';
+    }
     return null;
   },
   durationSec: (value) => {
@@ -63,7 +63,7 @@ const ALLOWED_FIELDS = Object.keys(FIELD_RULES);
  *   mode "create"  (POST)  - all fields are required
  *   mode "replace" (PUT)   - all fields are required
  *   mode "update"  (PATCH) - only the sent fields are checked, at least one is needed
- * Invalid requests stop here and never reach the service or the JSON file.
+ * Invalid requests stop here and never reach the service or the database.
  */
 export function validateSong(mode) {
   const partial = mode === 'update';
@@ -77,9 +77,9 @@ export function validateSong(mode) {
 
     const details = [];
 
-    // Protected field: the id is created by the server and can never be changed
+    // Protected field: the id is created by the database and can never be changed
     if ('id' in body) {
-      details.push({ field: 'id', message: 'id is set by the server and cannot be sent or changed' });
+      details.push({ field: 'id', message: 'id is set by the database and cannot be sent or changed' });
     }
 
     for (const field of Object.keys(body)) {

@@ -1,27 +1,55 @@
 # Music Playlist Manager
 
-A web application for managing a list of songs, built with **Node.js and Express** using a layered architecture. Data is stored in a JSON file (no database).
+A web application for managing a list of songs, built with **Node.js and Express** using a layered architecture. Data is stored in a **PostgreSQL** database (`pg` package, hand-written SQL, no ORM).
 
 - **Main resource:** songs
+- **Second table:** genres (one genre has many songs)
+- **External API:** iTunes Search API
 - **Original filter field:** `artist`
 
 ## Requirements
 
 - Node.js (current LTS or newer)
 - npm
+- PostgreSQL
+
+## Setup
+
+1. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+2. Create an empty database named `music_playlist` in pgAdmin (or with `CREATE DATABASE music_playlist;`).
+3. Open the Query Tool **of that database** and run `db/schema.sql`, then `db/seed.sql`. With psql:
+
+   ```bash
+   psql -U postgres -d music_playlist -f db/schema.sql -f db/seed.sql
+   ```
+
+4. Copy `.env.example` to `.env` and write your own PostgreSQL password in `DATABASE_URL`. If the password has special characters such as `@`, `#`, `/` or `:`, they must be URL-encoded (`@` is `%40`).
+
+| Variable | Meaning |
+|---|---|
+| `PORT` | Port of the server (3000 if not set) |
+| `DATABASE_URL` | `postgres://user:password@host:port/database` |
+| `EXTERNAL_API_URL` | Address of the iTunes Search API |
+
+`.env` contains a password, so it is in `.gitignore` and must not be submitted.
 
 ## Running
 
 ```bash
-npm install    # installs Express
 npm start      # start the server
 npm run dev    # start with auto-restart on file changes
 ```
 
-The server listens on `process.env.PORT`, or on port **3000** if it is not set:
+If the database connection works, the current time from PostgreSQL is printed:
 
 ```
 Server is running on http://localhost:3000
+Connected to PostgreSQL, database time: 2026-12-28T05:28:07.572Z
 ```
 
 Open http://localhost:3000 in a browser to use the dashboard.
@@ -32,19 +60,29 @@ Open http://localhost:3000 in a browser to use the dashboard.
 music-playlist-manager/
 ├── server.js                        # starts the HTTP server (app.listen)
 ├── app.js                           # configures Express, middleware and routes
-├── routes/songs.routes.js           # connects HTTP methods and paths to controllers
-├── controllers/songs.controller.js  # reads req, calls the service, sends res
-├── services/songs.service.js        # business logic: filtering, search, sort, pages, stats, rules
-├── repositories/songs.repository.js # reads and writes data/songs.json (async)
+├── config/db.js                     # one shared PostgreSQL pool
+├── db/
+│   ├── schema.sql                   # CREATE TABLE commands
+│   ├── seed.sql                     # INSERT commands (12 genres, 23 songs)
+│   └── er-diagram.png
+├── routes/                          # songs, genres, external: connect paths to controllers
+├── controllers/                     # songs, genres, external: read req, call the service, send res
+├── services/
+│   ├── songs.service.js             # sorting, pages, stats, rules
+│   ├── genres.service.js
+│   └── external.service.js          # calls the iTunes Search API with fetch()
+├── repositories/                    # songs, genres: the only place with SQL queries
 ├── middleware/
 │   ├── requestId.js                 # gives every request a unique id
 │   ├── logger.js                    # logs every request to the terminal and logs/requests.log
+│   ├── validateId.js                # checks :id (400 if it is not a number)
 │   ├── validateSong.js              # reusable validation for POST, PUT and PATCH
 │   ├── methodNotAllowed.js          # 405 with an Allow header
 │   ├── notFound.js                  # 404 for unknown routes
 │   └── errorHandler.js              # centralized error handling
 ├── utils/HttpError.js               # error class that carries an HTTP status
-├── data/songs.json                  # song records
+├── data/songs.json                  # old Assignment 2 data, no longer used by the application
+├── .env.example                     # example settings without a password
 ├── public/                          # front-end: index.html, style.css, app.js
 └── logs/requests.log                # created automatically
 ```
@@ -52,7 +90,7 @@ music-playlist-manager/
 A request flows like this:
 
 ```
-request → requestId → logger → express.json() → router → validateSong → controller → service → repository → songs.json
+request → requestId → logger → express.json() → router → validateId / validateSong → controller → service → repository → PostgreSQL
                                                                                   ↓ (any error)
                                                                             errorHandler → JSON error response
 ```
@@ -60,10 +98,19 @@ request → requestId → logger → express.json() → router → validateSong 
 Rules followed by the layers:
 
 - Routes contain no business logic.
-- Controllers never read or write the JSON file.
+- SQL queries are only in repositories (`config/db.js` only runs `SELECT NOW()` to test the connection).
 - Services never use `req` or `res`.
 - Repositories never send HTTP responses.
-- All file operations are asynchronous (`node:fs/promises`).
+- User values are always passed as parameters (`$1`, `$2`), so SQL injection is not possible.
+
+## Database
+
+![ER diagram](db/er-diagram.png)
+
+- Both primary keys are generated by the database (`GENERATED ALWAYS AS IDENTITY`).
+- `songs.genre_id` is a foreign key to `genres.id` with `ON DELETE RESTRICT`: a genre that still has songs cannot be deleted.
+- `genres.name` is `UNIQUE`; `songs` has a unique index on `LOWER(title), LOWER(artist)`.
+- `CHECK` constraints: `duration_sec` from 1 to 3600, `release_date` not before 1900.
 
 ## API
 
@@ -71,11 +118,13 @@ Rules followed by the layers:
 |---|---|---|---|
 | GET | `/api/songs` | List songs (with filter, search, sort, pages) | 200, 400 |
 | GET | `/api/songs/stats` | Statistics about all songs | 200 |
-| GET | `/api/songs/:id` | Get one song | 200, 404 |
+| GET | `/api/songs/:id` | Get one song | 200, 400, 404 |
 | POST | `/api/songs` | Create a song | 201, 400, 409 |
 | PUT | `/api/songs/:id` | Replace all fields of a song | 200, 400, 404, 409 |
 | PATCH | `/api/songs/:id` | Change some fields of a song | 200, 400, 404, 409 |
-| DELETE | `/api/songs/:id` | Delete a song (empty body) | 204, 404 |
+| DELETE | `/api/songs/:id` | Delete a song (empty body) | 204, 400, 404 |
+| GET | `/api/genres` | All genres (`id`, `name`) | 200 |
+| GET | `/api/external?query=adele` | Up to 5 songs from iTunes | 200, 400, 404, 502 |
 
 Other methods on these endpoints return **405** with an `Allow` header. Unknown `/api` routes return a JSON **404**; other unknown pages return an HTML 404 page.
 
@@ -99,23 +148,24 @@ GET /api/songs?artist=Ed%20Sheeran&search=shiv&sort=releaseDate&order=desc&page=
 ```json
 {
   "data": [
-    { "id": "10", "title": "Shivers", "artist": "Ed Sheeran", "album": "=", "genre": "Pop",
+    { "id": 10, "title": "Shivers", "artist": "Ed Sheeran", "album": "=", "genreId": 1, "genre": "Pop",
       "durationSec": 207, "explicit": false, "releaseDate": "2021-09-10" }
   ],
   "pagination": { "page": 1, "limit": 5, "totalItems": 1, "totalPages": 1 }
 }
 ```
 
-Invalid values (for example `sort=year`, `order=up`, `page=0`, `limit=500`) return **400**. No matches return an empty `data` array.
+Invalid values (for example `sort=year`, `order=up`, `page=0`, `limit=500`) return **400**. No matches return an empty `data` array. Filter and search are done in SQL (`WHERE`), sorting and pages in the service.
 
 ### Song record
 
 ```json
 {
-  "id": "1",
+  "id": 1,
   "title": "Blinding Lights",
   "artist": "The Weeknd",
   "album": "After Hours",
+  "genreId": 1,
   "genre": "Pop",
   "durationSec": 200,
   "explicit": false,
@@ -123,20 +173,22 @@ Invalid values (for example `sort=year`, `order=up`, `page=0`, `limit=500`) retu
 }
 ```
 
+POST, PUT and PATCH send `genreId`; the response also has the genre name from the `genres` table.
+
 ### Validation (POST, PUT, PATCH)
 
 | Field | Rule |
 |---|---|
 | `title`, `artist`, `album` | non-empty string, at most 100 characters |
-| `genre` | one of: Pop, Rock, Hip-Hop, R&B, Soul, Electronic, Indie, Jazz, Country, Classical, Metal, Latin |
+| `genreId` | id of an existing genre (see `GET /api/genres`) |
 | `durationSec` | whole number from 1 to 3600 |
 | `explicit` | `true` or `false` |
 | `releaseDate` | real date in `YYYY-MM-DD` format, not in the future, not before 1900 |
-| `id` | protected: created by the server with `crypto.randomUUID()`, cannot be sent or changed |
+| `id` | protected: created by the database, cannot be sent or changed |
 
 - POST and PUT need every field. PATCH needs at least one field and checks only the fields it sends.
 - Unknown fields are rejected.
-- **Business rule:** the same song (same title and artist, any case) cannot exist twice. Breaking it returns **409 Conflict**.
+- **Business rule:** the same song (same title and artist, any case) cannot exist twice. The unique index checks this, and breaking it returns **409 Conflict**.
 
 Validation error example:
 
@@ -152,6 +204,16 @@ Validation error example:
 }
 ```
 
+### External API
+
+`GET /api/external?query=...` is sent from the server to the iTunes Search API (no key needed). Only the needed fields are returned:
+
+```json
+[{ "title": "Someone Like You", "artist": "Adele", "album": "21", "releaseDate": "2011-01-19" }]
+```
+
+A missing query returns **400**, no results **404**, and **502** if iTunes fails or does not answer in 5 seconds.
+
 ### Error responses
 
 Every error has the same format:
@@ -162,29 +224,25 @@ Every error has the same format:
 
 | Status | When |
 |---|---|
-| 400 | Invalid JSON, invalid fields or invalid query parameters |
+| 400 | Invalid JSON, id, fields or query parameters; the genre does not exist (PostgreSQL error `23503`) |
 | 404 | Song or route does not exist |
 | 405 | Unsupported method on a known endpoint |
-| 409 | The song already exists |
-| 500 | Unexpected error or invalid `data/songs.json` |
+| 409 | The song already exists (PostgreSQL error `23505`) |
+| 500 | Unexpected error, for example the database is stopped |
+| 502 | The external API is unavailable |
 
-For 500 errors the details are printed only in the terminal (with the request id); the client gets a general message, and the server keeps running.
+Details of database and unexpected errors are printed only in the terminal (with the request id); the client gets a general message, and the server keeps running.
 
 ## Front-end dashboard
 
 - Statistics: number of songs, total and average length, explicit songs, songs per genre
 - Table of songs with **View**, **Edit** and **Delete** (with confirmation)
-- Form for adding a song and editing an existing one
+- Form for adding a song and editing an existing one, with a genre dropdown loaded from `/api/genres`
+- iTunes search block with its own error message
 - Search, artist filter, sorting, order and page size, sent to the API as query parameters
 - Pagination with Previous / Next
 - Loading, empty, success and error messages, including validation details from the server
 - All requests use `fetch()` without reloading the page; user text is inserted with `textContent`
-
-## Storage
-
-- `data/songs.json` is read and written with `node:fs/promises` (`async`/`await`), so changes stay after a restart.
-- If the file does not exist, it is created with an empty array.
-- If it contains invalid JSON, requests return **500** and the error is printed in the terminal.
 
 ## Logging
 

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import * as songsRepository from '../repositories/songs.repository.js';
 import { HttpError } from '../utils/HttpError.js';
 
@@ -17,32 +16,11 @@ function cleanSong(data) {
     title: data.title.trim(),
     artist: data.artist.trim(),
     album: data.album.trim(),
-    genre: data.genre,
+    genreId: data.genreId,
     durationSec: data.durationSec,
     explicit: data.explicit,
     releaseDate: data.releaseDate,
   };
-}
-
-function sameText(a, b) {
-  return a.trim().toLowerCase() === b.trim().toLowerCase();
-}
-
-// Business rule: the same song (title + artist) cannot be added twice.
-async function ensureNotDuplicate(song, ignoreId = null) {
-  const songs = await songsRepository.findAll();
-  const duplicate = songs.find(
-    (item) =>
-      item.id !== ignoreId &&
-      sameText(item.title, song.title) &&
-      sameText(item.artist, song.artist)
-  );
-  if (duplicate) {
-    throw new HttpError(
-      409,
-      `Song "${song.title}" by ${song.artist} already exists (id ${duplicate.id})`
-    );
-  }
 }
 
 function parsePositiveInt(value, name, max) {
@@ -65,7 +43,7 @@ function parseQuery(query) {
   }
 
   const artist = query.artist?.trim() || null;
-  const search = query.search?.trim().toLowerCase() || null;
+  const search = query.search?.trim() || null;
 
   const sort = query.sort || null;
   if (sort && !SORT_FIELDS.includes(sort)) {
@@ -96,23 +74,11 @@ function compareSongs(a, b, field) {
 
 export async function listSongs(query) {
   const { artist, search, sort, order, page, limit } = parseQuery(query);
-  let songs = await songsRepository.findAll();
 
-  // 1. Filter by artist (original filter field, exact match, any case)
-  if (artist) {
-    songs = songs.filter((song) => sameText(song.artist, artist));
-  }
+  // 1. Filter and search are done by the database (WHERE)
+  const songs = await songsRepository.findAll({ artist, search });
 
-  // 2. Search: partial match in title, artist or album, any case
-  if (search) {
-    songs = songs.filter((song) =>
-      [song.title, song.artist, song.album].some((text) =>
-        text.toLowerCase().includes(search)
-      )
-    );
-  }
-
-  // 3. Sort
+  // 2. Sort
   if (sort) {
     songs.sort((a, b) => compareSongs(a, b, sort));
     if (order === 'desc') {
@@ -120,7 +86,7 @@ export async function listSongs(query) {
     }
   }
 
-  // 4. Paginate
+  // 3. Paginate
   const totalItems = songs.length;
   const totalPages = Math.ceil(totalItems / limit);
   const start = (page - 1) * limit;
@@ -141,26 +107,22 @@ export async function getSong(id) {
 }
 
 export async function createSong(data) {
-  const song = { id: randomUUID(), ...cleanSong(data) };
-  await ensureNotDuplicate(song);
-  return songsRepository.insert(song);
+  return songsRepository.insert(cleanSong(data));
 }
 
 // PUT: every field is replaced, the id stays the same
 export async function replaceSong(id, data) {
-  await getSong(id);
-  const song = { id, ...cleanSong(data) };
-  await ensureNotDuplicate(song, id);
-  return songsRepository.save(song);
+  const song = await songsRepository.update(id, cleanSong(data));
+  if (!song) {
+    throw new HttpError(404, `Song with id ${id} does not exist`);
+  }
+  return song;
 }
 
 // PATCH: only the sent fields change, the id stays the same
 export async function updateSong(id, changes) {
   const existing = await getSong(id);
-  const merged = { ...existing, ...changes };
-  const song = { id, ...cleanSong(merged) };
-  await ensureNotDuplicate(song, id);
-  return songsRepository.save(song);
+  return replaceSong(id, { ...existing, ...changes });
 }
 
 export async function deleteSong(id) {

@@ -87,6 +87,20 @@ function makeButton(text, className, onClick) {
   return button;
 }
 
+// ---------- genres ----------
+
+// Fills the dropdown in the form from the genres table
+async function loadGenres() {
+  try {
+    const genres = await api('/api/genres');
+    for (const genre of genres) {
+      form.elements.genreId.appendChild(new Option(genre.name, genre.id));
+    }
+  } catch (error) {
+    showError(error);
+  }
+}
+
 // ---------- statistics ----------
 
 async function loadStats() {
@@ -237,7 +251,7 @@ async function startEdit(id) {
     form.elements.title.value = song.title;
     form.elements.artist.value = song.artist;
     form.elements.album.value = song.album;
-    form.elements.genre.value = song.genre;
+    form.elements.genreId.value = song.genreId;
     form.elements.durationSec.value = song.durationSec;
     form.elements.releaseDate.value = song.releaseDate;
     form.elements.explicit.checked = song.explicit;
@@ -273,7 +287,7 @@ form.addEventListener('submit', async (event) => {
     title: fields.title.value,
     artist: fields.artist.value,
     album: fields.album.value,
-    genre: fields.genre.value,
+    genreId: Number(fields.genreId.value),
     durationSec: Number(fields.durationSec.value),
     explicit: fields.explicit.checked,
     releaseDate: fields.releaseDate.value,
@@ -345,4 +359,44 @@ nextButton.addEventListener('click', () => {
   loadSongs();
 });
 
+// ---------- external API ----------
+
+const externalForm = document.querySelector('#external-form');
+const externalQuery = document.querySelector('#external-query');
+const externalButton = document.querySelector('#external-button');
+const externalStatus = document.querySelector('#external-status');
+const externalList = document.querySelector('#external-list');
+
+function showExternalStatus(text, isError) {
+  externalStatus.textContent = text;
+  externalStatus.className = isError ? 'message error' : 'muted';
+  externalStatus.hidden = false;
+}
+
+externalForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  externalList.replaceChildren();
+  showExternalStatus('Loading…', false);
+  externalButton.disabled = true;
+
+  try {
+    const params = new URLSearchParams({ query: externalQuery.value.trim() });
+    const songs = await api(`/api/external?${params}`);
+    for (const song of songs) {
+      const item = document.createElement('li');
+      item.textContent = [`${song.title} — ${song.artist}`, song.album, song.releaseDate]
+        .filter(Boolean)
+        .join(' · ');
+      externalList.appendChild(item);
+    }
+    externalStatus.hidden = true;
+  } catch (error) {
+    // For example 400 (empty query), 404 (no results) or 502 (iTunes is unavailable)
+    showExternalStatus(error.requestId ? error.message : 'Could not reach the server', true);
+  } finally {
+    externalButton.disabled = false;
+  }
+});
+
+loadGenres();
 refresh();

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as controller from '../controllers/songs.controller.js';
+import { validateId } from '../middleware/validateId.js';
 import { validateSong } from '../middleware/validateSong.js';
 import { methodNotAllowed } from '../middleware/methodNotAllowed.js';
 
@@ -19,10 +20,10 @@ router
 
 router
   .route('/:id')
-  .get(controller.getSong)
-  .put(validateSong('replace'), controller.replaceSong)
-  .patch(validateSong('update'), controller.updateSong)
-  .delete(controller.deleteSong)
+  .get(validateId, controller.getSong)
+  .put(validateId, validateSong('replace'), controller.replaceSong)
+  .patch(validateId, validateSong('update'), controller.updateSong)
+  .delete(validateId, controller.deleteSong)
   .all(methodNotAllowed(['GET', 'PUT', 'PATCH', 'DELETE']));
 
 export default router;
